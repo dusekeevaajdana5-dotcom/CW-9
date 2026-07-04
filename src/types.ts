@@ -14,3 +14,13 @@ export interface Item extends Transaction {
 export type ApiItem = Omit<Item, "id">;
 
 export type ItemListT = Record<string, ApiItem>;
+
+export interface CategoryItem {
+    id: string;
+    type: TransactionType;
+    name: string;
+}
+
+export type ApiCategoryItem = Omit<CategoryItem, "id">;
+
+export type CategoryList = Record<string, ApiCategoryItem>;
