@@ -1,13 +1,59 @@
-import FinanceItem from "./FinanceItem.tsx";
+import { useEffect, useState } from "react";
+import axiosApi from "../../axiosApi";
+import type { Item, ItemListT } from "../../types";
+import Spinner from "../Spinner/Spinner";
+import FinanceItem from "./FinanceItem";
 
 const FinanceItems = () => {
+    const [items, setItems] = useState<Item[]>([]);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const fetchItems = async () => {
+            try {
+                setLoading(true);
+
+                const { data } = await axiosApi.get<ItemListT>(
+                    "/transactions.json"
+                );
+
+                if (!data) {
+                    setItems([]);
+                    return;
+                }
+
+                const newItems: Item[] = Object.keys(data).map((key) => ({
+                    id: key,
+                    ...data[key],
+                }));
+
+                setItems(newItems);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        void fetchItems();
+    }, []);
+
+    const handleDelete = (id: string) => {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+    };
+
+    if (loading) {
+        return <Spinner />;
+    }
+
     return (
-        <div>
-            <h4>All items</h4>
-            <FinanceItem />
-            <FinanceItem />
-            <FinanceItem />
-        </div>
+        <>
+            {items.map((item) => (
+                <FinanceItem
+                    key={item.id}
+                    item={item}
+                    onDelete={handleDelete}
+                />
+            ))}
+        </>
     );
 };
 

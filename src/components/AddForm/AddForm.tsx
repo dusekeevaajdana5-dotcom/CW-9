@@ -1,8 +1,7 @@
-import { useState } from "react";
-import axiosApi from "../../axiosApi.ts";
-import type { Transaction, TransactionType} from "../../types.ts";
-
-
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import axiosApi from "../../axiosApi";
+import type { Transaction, TransactionType } from "../../types";
 
 const categories = {
     Income: ["Salary", "Bonus"],
@@ -10,9 +9,34 @@ const categories = {
 };
 
 const AddForm = () => {
-    const [type, setType] = useState< TransactionType>("Income");
-    const [category, setCategory] = useState<string>(categories.Income[0]);
+    const navigate = useNavigate();
+    const { id } = useParams();
+
+    const [type, setType] = useState<TransactionType>("Income");
+    const [category, setCategory] = useState(categories.Income[0]);
     const [amount, setAmount] = useState("");
+
+    useEffect(() => {
+        const fetchItem = async () => {
+            if (!id) return;
+
+            try {
+                const { data } = await axiosApi.get<Transaction>(
+                    `/transactions/${id}.json`
+                );
+
+                if (data) {
+                    setType(data.type);
+                    setCategory(data.category);
+                    setAmount(String(data.amount));
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        void fetchItem();
+    }, [id]);
 
     const handleTypeChange = (
         e: React.ChangeEvent<HTMLSelectElement>
@@ -35,30 +59,35 @@ const AddForm = () => {
             return;
         }
 
-        const newTransaction: Transaction = {
+        const payload: Transaction = {
             type,
             category,
             amount: amountNumber,
+            date: new Date().toLocaleString(),
         };
 
+        try {
+            if (id) {
+                // 🔹 EDIT
+                await axiosApi.put(`/transactions/${id}.json`, payload);
+            } else {
+                // 🔹 CREATE
+                await axiosApi.post("/transactions.json", payload);
+            }
 
-
-      await axiosApi.post('/categories.json', newTransaction);
-
-        setType("Income");
-        setCategory(categories.Income[0]);
-        setAmount("");
-
+            navigate("/");
+        } catch (e) {
+            console.error(e);
+        }
     };
 
     return (
         <form onSubmit={handleSubmit}>
-            <h4>Add new</h4>
+            <h4>{id ? "Edit transaction" : "Add transaction"}</h4>
 
             <div className="form-group mb-3">
-                <label htmlFor="type">Type:</label>
+                <label>Type</label>
                 <select
-                    id="type"
                     className="form-select"
                     value={type}
                     onChange={handleTypeChange}
@@ -69,14 +98,11 @@ const AddForm = () => {
             </div>
 
             <div className="form-group mb-3">
-                <label htmlFor="category">Category:</label>
+                <label>Category</label>
                 <select
-                    id="category"
                     className="form-select"
                     value={category}
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                        setCategory(e.target.value)
-                    }
+                    onChange={(e) => setCategory(e.target.value)}
                 >
                     {categories[type].map((item) => (
                         <option key={item} value={item}>
@@ -87,26 +113,17 @@ const AddForm = () => {
             </div>
 
             <div className="form-group mb-3">
-                <label htmlFor="amount">Amount</label>
+                <label>Amount</label>
                 <input
-                    id="amount"
                     type="number"
                     className="form-control"
-                    min={1}
-                    step="0.01"
                     value={amount}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setAmount(e.target.value)
-                    }
+                    onChange={(e) => setAmount(e.target.value)}
                 />
             </div>
 
-            <button type="button" className="btn btn-danger me-2">
-                Cancel
-            </button>
-
             <button type="submit" className="btn btn-primary">
-                Save
+                {id ? "Update" : "Save"}
             </button>
         </form>
     );

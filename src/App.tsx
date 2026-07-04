@@ -1,5 +1,4 @@
 import {Route, Routes } from "react-router-dom";
-import './App.css'
 import Toolbar from "./components/Toolbar/Toolbar.tsx";
 import FinanceTracker from "./containers/FinanceTracker/FinanceTracker.tsx";
 import Categories from "./containers/Categories/Categories.tsx";
@@ -18,6 +17,7 @@ const  App = () => {
            <Route path="/" element={<FinanceTracker/>}/>
            <Route path="/Categories" element={<Categories/>}/>
            <Route path="/AddForm" element={<AddForm/>}/>
+           <Route path="/edit/:id" element={<AddForm />} />
            <Route path={"*"} element={<h1>Page not found!</h1>}/>
        </Routes>
       </main>
