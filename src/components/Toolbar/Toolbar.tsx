@@ -7,7 +7,7 @@ const Toolbar = () => {
                 <NavLink className="navbar-brand" to="/">Finance Tracker</NavLink>
                 <div>
                     <Link className="navbar-brand" to="/Categories">Categories</Link>
-                    <button>Add</button>
+                    <Link className="navbar-brand" to="/AddForm">Add</Link>
                 </div>
             </div>
         </nav>
