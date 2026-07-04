@@ -23,7 +23,15 @@ const FinanceItem = ({ item, onDelete }: Props) => {
             <div className="card-body">
                 <h5>{item.category}</h5>
                 <p>Type: {item.type}</p>
-                <p>Amount: {item.amount}</p>
+                <p
+                        className={
+                        item.type === "Income"
+                            ? "text-success"
+                            : "text-danger"
+                    }
+                >
+                    Amount: {item.amount} KGS
+                </p>
                 <p>Date: {item.date}</p>
 
                 <Link

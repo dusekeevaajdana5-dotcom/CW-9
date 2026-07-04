@@ -68,10 +68,8 @@ const AddForm = () => {
 
         try {
             if (id) {
-                // 🔹 EDIT
                 await axiosApi.put(`/transactions/${id}.json`, payload);
             } else {
-                // 🔹 CREATE
                 await axiosApi.post("/transactions.json", payload);
             }
 

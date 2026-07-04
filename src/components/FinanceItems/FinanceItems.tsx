@@ -44,8 +44,21 @@ const FinanceItems = () => {
         return <Spinner />;
     }
 
+    const total = items.reduce((acc, item) => {
+        if (item.type === "Income"){
+            return acc + item.amount;
+        } else {
+            return acc - item.amount;
+        }
+    },0);
+
+
+
     return (
         <>
+            <div className="row mt-2 ">
+                <h4> Total: {total} KGS</h4>
+            </div>
             {items.map((item) => (
                 <FinanceItem
                     key={item.id}
